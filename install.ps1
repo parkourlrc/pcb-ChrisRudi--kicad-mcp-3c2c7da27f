@@ -1,6 +1,7 @@
 # One-shot installer for the KiCad MCP server (Windows / PowerShell).
 # - Verifies KiCad 10 is reachable
 # - Registers the server with Claude Code (if `claude` CLI is available)
+# - Installs the shipped Claude skills + agents into ~/.claude
 # - Prints ready-to-paste snippets for all other MCP clients
 
 $ErrorActionPreference = "Stop"
@@ -62,7 +63,12 @@ if ($claudeCmd) {
     Write-Host ">> Claude Code CLI (``claude``) not found - skipping auto-register."
 }
 
-# --- 4. Snippets for other clients ---
+# --- 4. Install the Claude skills + agents into ~/.claude ---
+# Ohne diesen Schritt kennt der Agent die Tools, aber nicht den Ablauf.
+Write-Host ">> Installing Claude skills + agents into ~/.claude..."
+& $KicadPy -X utf8 (Join-Path $ScriptDir "scripts\install_claude_assets.py")
+
+# --- 5. Snippets for other clients ---
 $launcherJson = $Launcher -replace '\\','\\'
 
 $snippetStd = @"

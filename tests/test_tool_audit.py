@@ -319,7 +319,7 @@ def test_allowlist_has_no_obsolete_entries(tool_list):
 # 2026-06-09: -5 — FreeRouting/autoroute removed entirely (autoroute_tools.py
 # deleted): install_autorouter, autoroute_pcb, check_autorouter_status,
 # export_pcb_dsn, import_pcb_ses.
-EXPECTED_TOOL_COUNT = 189  # +save/list/build_circuit_template (Draw-once)
+EXPECTED_TOOL_COUNT = 194  # +audit_impedance/check_fab_limits, +distributor_status/search_parts/sync_datasheets
 # 2026-06-13: +1 (ipc_markup_to_tracks — markup-layer User.9 → copper tracks)
 # 2026-07-04: +3 (circuit_template_tools — Nutzer zeichnet, MCP merkt+baut)
 # 2026-07-03: +1 (evaluate_layout — non-mutating placement scorer for Entwirren)

@@ -1,7 +1,7 @@
 # Versionsübersicht — Claude für KiCad (Plugin)
 
 Was jede Version gebracht hat, in einfacher Sprache. Neueste zuerst.
-Aktuelle Version: **0.37.0**
+Aktuelle Version: **0.38.0**
 
 ---
 
