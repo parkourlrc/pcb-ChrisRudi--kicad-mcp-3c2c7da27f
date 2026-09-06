@@ -281,6 +281,19 @@ _EN: dict = {
     "(leer = automatisch suchen)": "(empty = auto-detect)",
     "Max. Schritte pro Nachricht:": "Max steps per message:",
     "Einstellungen speichern": "Save settings",
+    # Distributoren (Teilesuche + Datenblatt-Beschaffung)
+    "Bauteil-Distributoren:": "Component distributors:",
+    "LCSC läuft ohne Konto. Die anderen erst mit Schlüssel.":
+        "LCSC works without an account. The others need a key.",
+    "DigiKey Client-ID:": "DigiKey client ID:",
+    "DigiKey Client-Secret:": "DigiKey client secret:",
+    "(developer.digikey.com, Product Information v4)":
+        "(developer.digikey.com, Product Information v4)",
+    "Mouser API-Schlüssel:": "Mouser API key:",
+    "(kostenlos nach Kontoregistrierung)": "(free after account registration)",
+    "element14 API-Schlüssel:": "element14 API key:",
+    "(partner.element14.com)": "(partner.element14.com)",
+    "Scharf: ": "Armed: ",
     "Gespeichert — gilt ab dem nächsten Chat-Zug.":
         "Saved — takes effect from the next chat turn.",
 

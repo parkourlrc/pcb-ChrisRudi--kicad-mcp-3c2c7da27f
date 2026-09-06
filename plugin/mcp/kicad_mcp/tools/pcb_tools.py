@@ -132,6 +132,9 @@ def _pcbnew_extract_vias(board) -> list[dict[str, Any]]:
         vias.append({
             "position": [pcbnew.ToMM(pos.x), pcbnew.ToMM(pos.y)],
             "size": pcbnew.ToMM(trk.GetWidth()),
+            # Bohrung: der Restring ((size - drill) / 2) ist die Fab-Grenze,
+            # die ohne diesen Wert nicht pruefbar ist.
+            "drill": pcbnew.ToMM(trk.GetDrillValue()),
             "net": trk.GetNetCode(),
         })
     return vias
@@ -244,10 +247,12 @@ def _sexpr_extract_vias(tree: list) -> list[dict[str, Any]]:
     for via in find_nodes(tree, "via"):
         at_node = find_node(via, "at")
         size_node = find_node(via, "size")
+        drill_node = find_node(via, "drill")
         net_node = find_node(via, "net")
         vias.append({
             "position": [float(at_node[1]), float(at_node[2])] if at_node and len(at_node) > 2 else [0, 0],
             "size": float(size_node[1]) if size_node and len(size_node) > 1 else 0,
+            "drill": float(drill_node[1]) if drill_node and len(drill_node) > 1 else 0.0,
             "net": int(net_node[1]) if net_node and len(net_node) > 1 and str(net_node[1]).isdigit() else 0,
         })
     return vias
@@ -371,6 +376,19 @@ def _extract_all_uncached(pcb_path: str) -> dict[str, Any]:
         "zones": len(find_nodes(tree, "zone")),
         "backend": "sexpr",
     }
+
+
+def extract_board(pcb_path: str) -> dict[str, Any]:
+    """Footprints, Netze, Tracks, Vias und Masse eines Boards — oeffentlich.
+
+    Derselbe zwischengespeicherte Auszug, den die Tools dieses Moduls nutzen,
+    als benannte Schnittstelle fuer Nachbarmodule. Ohne sie muesste jeder
+    weitere Auswerter entweder ``_extract_all`` privat importieren (was der
+    Waechter ``test_no_cross_tool_private_import`` zu Recht verbietet) oder
+    das Board ein zweites Mal parsen — und damit den Cache umgehen, der den
+    kalten Read auf gesyncten Disks amortisiert.
+    """
+    return _extract_all(pcb_path)
 
 
 def register_pcb_tools(mcp: FastMCP) -> None:

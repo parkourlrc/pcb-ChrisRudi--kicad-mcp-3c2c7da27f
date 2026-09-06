@@ -8,6 +8,63 @@ the first tag ships.
 
 ## [Unreleased]
 
+### Added (0.38.0 — Normen-Vorpruefung und Distributoren)
+- **`audit_impedance`** — Zielimpedanz gegen das GEBAUTE Board: echter
+  Lagenaufbau aus `(stackup …)`, laengengewichtet vorherrschende Bahnbreite je
+  Netz, Paarabstand aus der gefuehrten Strecke (Pad-Aufweitungen zaehlen nicht
+  mit). Kein Rechner — KiCads PCB-Calculator rechnet EINE eingetippte Geometrie
+  und weiss nichts von den Netzen des Boards; genau die Luecke wird gefuellt
+  (CLAUDE.md: nichts nachbauen, was KiCad kann). Differenzpaare werden ueber
+  `bus_infer` erkannt, also dieselbe Erkennung wie `list_bus_members`.
+  Jedes Ergebnis traegt seine Konfidenz: `measured` bei konfiguriertem
+  Lagenaufbau, `estimate` beim 1,6-mm-FR4-Rueckfall. Ein nicht erreichbares
+  Ziel meldet `fix_blocked` samt Grund („Lagenaufbau aendern, nicht die
+  Breite") statt eines an den Rand geklemmten Werts.
+- **`check_fab_limits`** — Board gegen die vom Fab-Betrieb SELBST
+  veroeffentlichten Grenzen (JLCPCB, PCBWay): Bahnbreite, Via-Bohrung,
+  Via-Durchmesser, Restring, Bohrung-zu-Bohrung (Rand-zu-Rand, ueber
+  Raster-Buckets statt O(n^2)), Platinendicke. Ergaenzt `run_drc_check`, das
+  gegen die im Projekt hinterlegten Regeln prueft — also gegen das, was jemand
+  eingetippt hat. Der Bericht nennt ausdruecklich, was NICHT geprueft wurde.
+- **Neue reine Module**: `utils/impedance.py` (IPC-2221A §6.4-Formeln plus
+  Umkehrung per Bisektion), `utils/impedance_audit.py`, `utils/pcb_stackup.py`,
+  `utils/fab_limits.py`, Datensatz `resources/data/fab_capabilities.json`
+  (datiert, mit Quell-URL und Disclaimer — gleiche Mechanik wie
+  `safety_spacing_iec60664.json`).
+- **`distributor_status` / `search_parts` / `sync_datasheets`** — Teilesuche,
+  Bestand, Preis und vor allem Datenblatt-URLs bei LCSC, DigiKey, Mouser und
+  element14. `sync_datasheets` schliesst die Luecke von
+  `list_missing_datasheets`: es holt die PDFs nach `<projekt>/docs/<Wert>.pdf`,
+  wo die Review-Tools sie erwarten (Dry-Run als Default). Damit wird
+  „datenblatt-belegt" eine erreichbare Aussage statt einer Behauptung.
+- **Scharfschaltung ueber die GUI**: `plugin/settings.py` fuehrt die
+  Zugangsdaten (`DIGIKEY_CLIENT_ID`/`_SECRET`, `MOUSER_SEARCH_API_KEY`,
+  `ELEMENT14_API_KEY`) als normale Einstellungen; der Einrichtungs-Dialog zeigt
+  sie verdeckt (`wx.TE_PASSWORD`) und meldet, welche Distributoren scharf sind.
+  `settings.json` wird mit 0600 geschrieben, `apply_env()` maskiert Geheimnisse
+  in seinem Rueckgabewert. LCSC braucht nichts. Ein nicht scharfer Distributor
+  wird als Fehler gemeldet und NIE still durch einen anderen ersetzt — sonst
+  laesst sich eine Zahl im Bericht ihrer Quelle nicht mehr zuordnen.
+- **`extract_board`** in `pcb_tools` — oeffentlicher Name fuer den
+  zwischengespeicherten Board-Auszug, damit Nachbarmodule ihn nutzen koennen,
+  ohne `_extract_all` privat zu importieren oder den Cache zu umgehen.
+- **Vias tragen jetzt `drill`** (pcbnew- und S-Expression-Pfad). Ohne die
+  Bohrung ist der Restring nicht berechenbar — die Fab-Grenze, an der Boards
+  tatsaechlich abgelehnt werden.
+
+### Fixed
+- `utils/pcb_stackup.py` grenzt `(layer …)`-Eintraege ueber die Klammertiefe ab,
+  nicht per nicht-gieriger Regex: die endete an der ersten schliessenden
+  Klammer und beschriftete ein Kupferblatt mit dem Er des Prepregs darunter.
+
+### Changed
+- Loetstopplack wird bei der Microstrip-Impedanz **nicht** modelliert. Die dafuer
+  kursierenden Naeherungen liessen sich nicht gegen eine freie Primaerquelle
+  pruefen, und eine erste Implementierung lieferte die falsche Richtung (der
+  Lack haette die Impedanz erhoeht). Statt geratener Physik nennt
+  `covered_microstrip_z0` die Richtung des Fehlers in den Notizen — typisch
+  2 bis 5 Prozent zu hoch, also konservativ auf der richtigen Seite.
+
 ### Added (Mitgelieferte Methode: Skill + Agent fuer den Schaltplan-Entwurf)
 - **`.claude/skills/kicad-schaltplan/`** — die Entwurfsmethode als mitgeliefertes
   Asset statt als Dokument, das nur Menschen lesen. `SKILL.md` haelt die zwei Gates

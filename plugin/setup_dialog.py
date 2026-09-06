@@ -298,7 +298,7 @@ class SetupDialog(wx.Dialog):
         Hand-gesetzte Env-Variablen behalten Vorrang."""
         from . import backends
         values = plugin_settings.load()
-        dlg = wx.Dialog(self, title=tr("Einstellungen"), size=(480, 340),
+        dlg = wx.Dialog(self, title=tr("Einstellungen"), size=(560, 520),
                         style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         panel = wx.Panel(dlg)
         grid = wx.FlexGridSizer(cols=2, vgap=8, hgap=8)
@@ -348,17 +348,56 @@ class SetupDialog(wx.Dialog):
                             initial=int(values.get("max_turns") or 0))
         grid.Add(turns, 1, wx.EXPAND)
 
+        # --- Distributoren: der Schalter, der Teilesuche und Datenblatt-
+        # Beschaffung scharf macht. LCSC braucht nichts, die anderen je einen
+        # eigenen kostenlosen Schlüssel. Verdeckt, weil es Zugangsdaten sind.
+        grid.Add(wx.StaticText(panel, label=tr("Bauteil-Distributoren:")), 0,
+                 wx.ALIGN_CENTER_VERTICAL)
+        grid.Add(wx.StaticText(panel, label=tr(
+            "LCSC läuft ohne Konto. Die anderen erst mit Schlüssel.")), 1,
+            wx.EXPAND)
+
+        creds = {}
+        for key, label, hint in (
+            ("digikey_client_id", tr("DigiKey Client-ID:"),
+             tr("(developer.digikey.com, Product Information v4)")),
+            ("digikey_client_secret", tr("DigiKey Client-Secret:"), ""),
+            ("mouser_api_key", tr("Mouser API-Schlüssel:"),
+             tr("(kostenlos nach Kontoregistrierung)")),
+            ("element14_api_key", tr("element14 API-Schlüssel:"),
+             tr("(partner.element14.com)")),
+        ):
+            grid.Add(wx.StaticText(panel, label=label), 0,
+                     wx.ALIGN_CENTER_VERTICAL)
+            field = wx.TextCtrl(panel, value=values.get(key, ""),
+                                style=wx.TE_PASSWORD)
+            if hint:
+                field.SetHint(hint)
+            grid.Add(field, 1, wx.EXPAND)
+            creds[key] = field
+
         note = wx.StaticText(panel, label="")
         save = wx.Button(panel, label=tr("Einstellungen speichern"))
 
+        def _armed_label(state: dict) -> str:
+            ready = sorted(k for k, ok in state.items() if ok)
+            return tr("Scharf: ") + ", ".join(ready)
+
+        armed = wx.StaticText(
+            panel, label=_armed_label(plugin_settings.distributor_state(values)))
+
         def _save(_evt):
-            plugin_settings.save({
+            payload = {
                 "backend": _bkeys[backend.GetSelection()],
                 "language": {0: "auto", 1: "de", 2: "en"}[lang.GetSelection()],
                 "transport": "http" if transport.GetSelection() == 1 else "",
                 "ngspice_path": ngspice.GetValue().strip(),
                 "max_turns": int(turns.GetValue()),
-            })
+            }
+            payload.update({k: f.GetValue().strip() for k, f in creds.items()})
+            plugin_settings.save(payload)
+            armed.SetLabel(_armed_label(
+                plugin_settings.distributor_state(payload)))
             note.SetLabel(tr("Gespeichert — gilt ab dem nächsten Chat-Zug."))
             panel.Layout()
 
@@ -366,6 +405,7 @@ class SetupDialog(wx.Dialog):
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(grid, 1, wx.EXPAND | wx.ALL, 12)
         outer.Add(save, 0, wx.LEFT | wx.RIGHT, 12)
+        outer.Add(armed, 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
         outer.Add(note, 0, wx.ALL, 12)
         panel.SetSizer(outer)
         dlg.ShowModal()
