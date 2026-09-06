@@ -8,6 +8,32 @@ the first tag ships.
 
 ## [Unreleased]
 
+### Added (Mitgelieferte Methode: Skill + Agent fuer den Schaltplan-Entwurf)
+- **`.claude/skills/kicad-schaltplan/`** — die Entwurfsmethode als mitgeliefertes
+  Asset statt als Dokument, das nur Menschen lesen. `SKILL.md` haelt die zwei Gates
+  (Netzlisten-Roundtrip + `badness`), die Weiche Generator-vs-Patch, die
+  Platzierungs- und Verdrahtungsregeln und die Abnahme fest. Bisher stand das in
+  `docs/schaltplan_regeln.md` — richtig, aber fuer das Modell unerreichbar.
+- **Vier `references/`-Dateien**: `tool-wahl.md` (welches der 189 Tools in welchem
+  Schritt, mit echten Argumentnamen), `vorlagen.md` (die 17 Schaltungsvorlagen und
+  10 Referenz-Bausaetze mit Einsatzzweck), `pin-und-netz-regeln.md` (die
+  elektrische Begruendung: warum Pin-Name vor Pin-Nummer, warum Pin-auf-Pin ein
+  Kurzschluss ist, warum ein T-Abzweig ohne Junction nichts verbindet),
+  `strom-und-leiterbahn.md` (Strom je Schiene zur Leiterbahnbreite, Tabelle aus
+  `utils/ampacity.py` gerechnet).
+- **`.claude/agents/schaltplan-build.md`** — Subagent, der den Ablauf abarbeitet und
+  auf `benchmark_schematic` als Abnahme endet statt auf „sieht gut aus". Meldet
+  `UNVOLLSTAENDIG` mit benannter fehlender Evidenz, wenn ein Gate nicht laufen
+  konnte; kennzeichnet geratene Bauteilwerte als geraten.
+- **`scripts/install_claude_assets.py`** — idempotenter Kopierer nach `~/.claude`
+  (stdlib, `--check` fuer Drift). Aus `install.sh` und `install.ps1` aufgerufen, so
+  dass die Methode beim Nutzer landet und nicht nur im Repo liegt.
+- **`tests/test_skill_assets.py`** — Drift-Waechter: jeder in einem Asset
+  backtick-notierte `tool(...)`-Aufruf muss ein real registriertes `@mcp.tool()`
+  sein, jede in `vorlagen.md` genannte `template_id` auf Platte liegen (und
+  umgekehrt jede Vorlage im Katalog stehen). Ein Asset, das nicht existierende
+  Tools nennt, ist schlechter als kein Asset: das Modell ruft sie auf.
+
 ### Changed (Demo-Ablauf: zeigt WAS gebaut wird, in erster Person — 0.37.0)
 - **Steckbrief vor dem Bauen.** `kicad_mcp/demo.py` emittiert als Schritt ①
   jetzt „▶ Das baue ich jetzt": den vollen Beschreibungstext der Spec plus die

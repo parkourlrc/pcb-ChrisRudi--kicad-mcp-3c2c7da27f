@@ -3,6 +3,7 @@
 # - Detects platform, picks the right launcher
 # - Verifies KiCad 10 is reachable
 # - Registers the server with Claude Code (if `claude` CLI is available)
+# - Installs the shipped Claude skills + agents into ~/.claude
 # - Prints ready-to-paste snippets for all other MCP clients
 
 set -euo pipefail
@@ -121,7 +122,12 @@ else
     echo ">> Claude Code CLI (\`claude\`) not found — skipping auto-register."
 fi
 
-# --- 5. Print snippets for all other clients ---
+# --- 5. Install the Claude skills + agents into ~/.claude ---
+# Ohne diesen Schritt kennt der Agent die Tools, aber nicht den Ablauf.
+echo ">> Installing Claude skills + agents into ~/.claude..."
+"$KICAD_PY" "$SCRIPT_DIR/scripts/install_claude_assets.py"
+
+# --- 6. Print snippets for all other clients ---
 cat <<EOF
 
 =========================================================================
