@@ -11,6 +11,8 @@ import asyncio
 import pytest
 from fastmcp import FastMCP
 
+from kicad_mcp.utils import mcp_compat
+
 from kicad_mcp.utils import safety_spacing as sp
 
 
@@ -121,7 +123,7 @@ def server() -> FastMCP:
 
 
 def _call(server, **args):
-    result = asyncio.run(server.call_tool("get_safety_spacing", args))
+    result = asyncio.run(mcp_compat.call_tool(server, "get_safety_spacing", args))
     if isinstance(result, tuple) and len(result) > 1:
         return result[1]
     return result.structured_content

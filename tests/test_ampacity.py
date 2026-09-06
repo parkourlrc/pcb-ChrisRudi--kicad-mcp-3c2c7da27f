@@ -11,6 +11,8 @@ import json
 import pytest
 from fastmcp import FastMCP
 
+from kicad_mcp.utils import mcp_compat
+
 from kicad_mcp.utils import ampacity
 
 
@@ -123,7 +125,7 @@ def server() -> FastMCP:
 
 
 def _call(server, **args):
-    result = asyncio.run(server.call_tool("check_ampacity", args))
+    result = asyncio.run(mcp_compat.call_tool(server, "check_ampacity", args))
     if isinstance(result, tuple) and len(result) > 1:  # ältere fastmcp-Form
         return result[1]
     return result.structured_content  # fastmcp 3.x: ToolResult

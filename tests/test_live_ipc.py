@@ -21,6 +21,7 @@ import os
 
 import pytest
 
+from kicad_mcp.utils import mcp_compat
 from tests.live_ipc_harness import LiveEditor, tools_present
 
 pytestmark = pytest.mark.skipif(
@@ -38,13 +39,13 @@ def _make_board(tmp_dir: str) -> str:
     from kicad_mcp.server import create_server
     spec = selftest.load_spec(_SPEC)
     srv = create_server()
-    out = asyncio.run(srv.call_tool("generate_project", {
+    out = mcp_compat.call_tool_sync(srv, "generate_project", {
         "output_dir": tmp_dir,
         "parts": json.dumps(spec["parts"]),
         "nets": json.dumps(spec["nets"]),
         "board": json.dumps(spec.get("board") or {}),
         "project_name": "live_ipc_demo",
-    })).structured_content
+    })
     return out["files"]["pcb"]
 
 

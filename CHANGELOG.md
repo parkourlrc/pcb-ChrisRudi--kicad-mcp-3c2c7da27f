@@ -8,6 +8,29 @@ the first tag ships.
 
 ## [Unreleased]
 
+### Fixed (Plattformfest: frischer Clone lief auf keinem Rechner mehr)
+- **`utils/mcp_compat.py`** — `FastMCP.call_tool` / `.list_tools` wurden in
+  fastmcp 2.11 privat. Drei Produktions-Stellen riefen weiter die oeffentlichen
+  Namen: `selftest.py`, `demo.py` und `circuit_block_tools_helpers.py`. Auf jedem
+  frisch aufgesetzten Rechner (Linux, Windows, VM) loesen die Abhaengigkeiten auf
+  die neue Version auf — `python -m kicad_mcp.selftest` und der Demo-Ablauf des
+  GUI-Panels brachen mit `AttributeError`. Das neue Modul kapselt den Aufruf:
+  bevorzugt fastmcps eigenen In-Memory-Client (der baut den Request-Kontext auf,
+  den Tools mit `ctx`-Parameter brauchen — sonst `RuntimeError: No active
+  context found`), sonst den direkten Methodenaufruf. Ohne Versionstabelle:
+  `getattr` entscheidet, das ueberlebt auch die naechste Umbenennung.
+- **Versions-Obergrenzen in `pyproject.toml`**: `mcp[cli]>=1.10,<2` und
+  `fastmcp>=2.11,<3`. mcp 2.x hat `FastMCP` in `MCPServer` umbenannt und
+  `mcp.server.fastmcp` entfernt — von dort importiert **jedes** Tool-Modul
+  `Context`; fastmcp 3/4 zieht genau dieses mcp 2.x nach. Bisher stand dort
+  `>=1.0.0` bzw. `>=2.0.0`, ein frischer Clone landete also auf einer
+  Kombination, in der der Server nicht startet. Gegengeprueft in einem leeren
+  venv: `pip install -e ".[dev]"` loest auf fastmcp 2.14.7 + mcp 1.29.1 auf,
+  3107 Tests gruen, Selftest 8 PASS / 2 SKIP.
+- Fuenf Testdateien (`test_sim_tools`, `test_safety_spacing`, `test_ampacity`,
+  `test_generate_erc_gate`, `test_live_ipc`) rufen ihre Tools jetzt ueber
+  `mcp_compat` statt ueber den entfernten oeffentlichen Namen.
+
 ### Added (0.38.0 — Normen-Vorpruefung und Distributoren)
 - **`audit_impedance`** — Zielimpedanz gegen das GEBAUTE Board: echter
   Lagenaufbau aus `(stackup …)`, laengengewichtet vorherrschende Bahnbreite je

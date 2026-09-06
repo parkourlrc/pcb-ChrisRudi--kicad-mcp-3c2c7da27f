@@ -11,6 +11,8 @@ import os
 import pytest
 
 from fastmcp import FastMCP
+
+from kicad_mcp.utils import mcp_compat
 from kicad_mcp.tools.generation_tools import register_generation_tools
 from kicad_mcp.utils.kicad_cli import is_kicad_cli_available
 
@@ -21,7 +23,7 @@ pytestmark = pytest.mark.skipif(
 
 
 def _call(server, name, **kw):
-    r = asyncio.run(server.call_tool(name, kw))
+    r = asyncio.run(mcp_compat.call_tool(server, name, kw))
     if isinstance(r, tuple) and len(r) > 1:
         r = r[1]
     sc = getattr(r, "structured_content", None)

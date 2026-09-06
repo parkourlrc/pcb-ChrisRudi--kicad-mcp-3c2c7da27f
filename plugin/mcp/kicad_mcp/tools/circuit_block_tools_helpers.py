@@ -27,6 +27,8 @@ from typing import Any, Optional
 
 from mcp.server.fastmcp import FastMCP
 
+from kicad_mcp.utils import mcp_compat
+
 
 # ---------------------------------------------------------------------------
 # Template loader
@@ -95,7 +97,7 @@ def _call_tool_sync(server: FastMCP, name: str, kwargs: dict) -> dict[str, Any]:
     Mirrors the convention used by ``tests/test_sch_patch_tools.py::_call``.
     """
     def _run() -> Any:
-        return asyncio.run(server.call_tool(name, kwargs))
+        return asyncio.run(mcp_compat.call_tool(server, name, kwargs))
 
     try:
         # Detect a running event loop — if there is one, we must not call

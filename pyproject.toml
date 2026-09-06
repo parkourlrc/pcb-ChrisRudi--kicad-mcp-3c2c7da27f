@@ -53,8 +53,13 @@ classifiers = [
 ]
 requires-python = ">=3.10"
 dependencies = [
-    "mcp[cli]>=1.0.0",
-    "fastmcp>=2.0.0",
+    # Obergrenzen sind Pflicht, keine Vorsicht: mcp 2.x hat ``FastMCP`` in
+    # ``MCPServer`` umbenannt und ``mcp.server.fastmcp`` entfernt — jedes
+    # Tool-Modul importiert von dort ``Context``. fastmcp 3/4 zieht genau
+    # dieses mcp 2.x nach. Ohne die Grenzen loest ein frischer Clone (Linux,
+    # Windows, VM) auf eine Kombination auf, in der der Server nicht startet.
+    "mcp[cli]>=1.10,<2",
+    "fastmcp>=2.11,<3",
     "pandas>=2.0.0",
     "pyyaml>=6.0.0",
     "defusedxml>=0.7.0",  # Secure XML parsing

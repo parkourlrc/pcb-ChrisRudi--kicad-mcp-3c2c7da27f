@@ -13,6 +13,8 @@ import stat
 import pytest
 from fastmcp import FastMCP
 
+from kicad_mcp.utils import mcp_compat
+
 from kicad_mcp.tools import sim_tools
 
 
@@ -95,7 +97,7 @@ def server() -> FastMCP:
 
 
 def _call(server, **args):
-    result = asyncio.run(server.call_tool("run_spice_sim", args))
+    result = asyncio.run(mcp_compat.call_tool(server, "run_spice_sim", args))
     if isinstance(result, tuple) and len(result) > 1:
         return result[1]
     return result.structured_content

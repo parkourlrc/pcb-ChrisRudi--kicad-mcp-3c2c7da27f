@@ -32,12 +32,12 @@ headless testbar; der Knopf lebt im Chat-Panel.
 
 from __future__ import annotations
 
-import asyncio
 import json
 import os
 from typing import Callable, List, Optional
 
 from kicad_mcp.selftest import SPEC_PATH, load_spec
+from kicad_mcp.utils.mcp_compat import call_tool_sync
 
 # Verzeichnis der Demo-Bausatz-Specs (die 10 Schaustück-Schaltungen).
 DEMO_KITS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
@@ -58,9 +58,8 @@ _LED_MIN_MA, _LED_MAX_MA = 1.0, 20.0
 
 
 def _call(server, name: str, args: dict) -> dict:
-    result = asyncio.run(server.call_tool(name, args))
-    data = getattr(result, "structured_content", None)
-    return data if isinstance(data, dict) else {"raw": data}
+    """Ein MCP-Tool in-process aufrufen (versionsunabhaengig, s. mcp_compat)."""
+    return call_tool_sync(server, name, args)
 
 
 def _tool_line(tool: str, detail: str) -> str:

@@ -22,12 +22,13 @@ Der 🔬-Knopf im Einrichtungs-Fenster des Plugins ruft genau dieses Modul auf.
 from __future__ import annotations
 
 import argparse
-import asyncio
 import json
 import os
 import platform
 import subprocess
 import sys
+from kicad_mcp.utils.mcp_compat import call_tool_sync, list_tools_sync
+
 import tempfile
 import time
 import warnings
@@ -83,10 +84,8 @@ class SkipStep(Exception):
 
 
 def _call(server, name: str, args: dict) -> dict:
-    """Ein MCP-Tool in-process aufrufen (fastmcp 3: ToolResult)."""
-    result = asyncio.run(server.call_tool(name, args))
-    data = result.structured_content
-    return data if isinstance(data, dict) else {"raw": data}
+    """Ein MCP-Tool in-process aufrufen (versionsunabhaengig, s. mcp_compat)."""
+    return call_tool_sync(server, name, args)
 
 
 def _expect_success(data: dict, what: str) -> dict:
@@ -107,7 +106,7 @@ def load_spec(spec_path: Optional[str] = None) -> dict:
 def _step_server_tools(ctx: dict) -> dict:
     from kicad_mcp.server import create_server
     ctx["server"] = create_server()
-    tools = asyncio.run(ctx["server"].list_tools())
+    tools = list_tools_sync(ctx["server"])
     count = len(tools)
     if count < 100:  # grobe Untergrenze — eine kaputte Registry fällt hier um
         raise AssertionError(f"nur {count} Tools registriert")
